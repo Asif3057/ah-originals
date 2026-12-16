@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Build output
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Secrets: never commit. Set these in Netlify → Site configuration → Environment variables.
+.env
+.env.local
+.env*.local
+.env.production
+.env.development
+
+# Netlify local build/cache folder
+.netlify/
+
+# Orders and payment screenshots saved by the dev order store (contain customer data)
+.data
+
+# OS / editor clutter
+.DS_Store
+Thumbs.db

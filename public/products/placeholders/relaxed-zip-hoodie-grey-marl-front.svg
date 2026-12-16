@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" width="900" height="1200">
+  <rect width="300" height="400" fill="#E9E1D6"/>
+  <g stroke="rgba(0,0,0,0.25)" stroke-width="1.5" stroke-linejoin="round">
+    <path d="M95 120 Q100 82 150 78 Q200 82 205 120 L238 136 L258 262 L232 268 L212 172 L212 300 L88 300 L88 172 L68 268 L42 262 L62 136 Z" fill="#A3A5A8"/>
+  </g>
+  <g fill="none" stroke="rgba(0,0,0,0.25)" stroke-width="1.5" stroke-linecap="round">
+    <path d="M150 112 L150 140"/>
+    <path d="M112 232 L188 232 L180 270 L120 270 Z"/>
+  </g>
+  <text x="150" y="385" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="7" letter-spacing="2.5" fill="#8B5E3C" opacity="0.6">AH ORIGINALS · FRONT</text>
+</svg>

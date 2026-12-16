@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" width="900" height="1200">
+  <rect width="300" height="400" fill="#E9E1D6"/>
+  <g stroke="rgba(0,0,0,0.25)" stroke-width="1.5" stroke-linejoin="round">
+    <path d="M92 105 L128 90 Q150 106 172 90 L208 105 L244 148 L216 166 L206 152 L206 310 L94 310 L94 152 L84 166 L56 148 Z" fill="#1F2A44"/>
+  </g>
+  <g fill="none" stroke="rgba(0,0,0,0.25)" stroke-width="1.5" stroke-linecap="round">
+    
+  </g>
+  <text x="150" y="385" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="7" letter-spacing="2.5" fill="#8B5E3C" opacity="0.6">AH ORIGINALS · BACK</text>
+</svg>
