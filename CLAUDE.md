@@ -22,6 +22,13 @@ Run: `npm run dev` → http://localhost:3000
 - Product photos: public `product-images` bucket (uploaded one per server action, checked by file signature, max 8 MB). Payment screenshots: private `payment-screenshots` bucket, shown in admin via 10-minute signed URLs.
 - Order statuses: Pending, Confirmed, Shipped, Delivered, Cancelled (`lib/order-types.ts`, enum `order_status`). `set_order_status` records `confirmed_at` / `shipped_at` / `delivered_at` / `cancelled_at`; admins add `courier` and `tracking_number` on the order page.
 
+## Cloudflare Workers standby (branch `cloudflare` only)
+- Live site: Netlify from `main` (`next build`, unchanged). The `cloudflare` branch adds a standby copy on Cloudflare Workers via OpenNext (`@opennextjs/cloudflare`): `wrangler.jsonc`, `open-next.config.ts`, `public/_headers`, scripts `cf:preview` / `cf:deploy` / `cf:upload`. Owner guide: `docs/CLOUDFLARE_SETUP.md`.
+- Cache: KV (incremental), D1 (tags, for `updateTag`/`revalidateTag`), Durable Object queue (time-based refresh). All free-plan.
+- Workers have no file system at runtime: never `readFile` at request time without a fallback. OG fonts are embedded (`lib/og-fonts.generated.ts`, `node scripts/embed-og-fonts.mts`); OG photos from `/public` fall back to the `ASSETS` binding.
+- `cf:deploy` / `cf:upload` run `scripts/cf-strip-env.mjs` so `.env.local` secrets aren't uploaded in the bundle; runtime vars come from the Cloudflare dashboard (deploy uses `--keep-vars`).
+- Client IP for attempt limits: `clientAddress()` in `lib/rate-limit.ts` (uses `CF-Connecting-IP` only when running on Workers).
+
 ## Order emails and tracking
 - Confirmation emails go through Resend (`lib/email.ts`, templates in `lib/order-emails.ts`): one to the customer, one to `ORDER_NOTIFY_EMAIL`. Sent with `after()` from `/api/orders`, with idempotency keys; a failed email never fails an order. Without `RESEND_API_KEY` + `EMAIL_FROM`, nothing is sent. Setup: `docs/EMAIL_SETUP.md`.
 - Email HTML must escape every customer-supplied value (`esc()`); keep inline styles and table layout, brand colours only.

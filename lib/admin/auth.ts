@@ -11,7 +11,7 @@
 
 import "server-only";
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
-import { cookies, headers } from "next/headers";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 const COOKIE = "ah_admin";
@@ -80,10 +80,8 @@ const WINDOW = 15 * 60 * 1000;
 const MAX_FAILS = 5;
 const fails = new Map<string, { count: number; first: number }>();
 
-export async function clientAddress(): Promise<string> {
-  const h = await headers();
-  return h.get("x-forwarded-for")?.split(",")[0].trim() || h.get("x-real-ip") || "local";
-}
+// Same visitor-address rule as the other attempt limits (Cloudflare-aware)
+export { clientAddress } from "../rate-limit";
 
 export function loginBlocked(ip: string): boolean {
   const f = fails.get(ip);

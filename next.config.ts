@@ -25,3 +25,8 @@ const nextConfig: NextConfig = {
 };
 
 export default nextConfig;
+
+// Cloudflare Workers (OpenNext): lets `next dev` use the Worker's local bindings.
+// Has no effect on `next build` or the Netlify deploy.
+import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
+initOpenNextCloudflareForDev();

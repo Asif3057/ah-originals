@@ -6,6 +6,7 @@ import "server-only";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
+import { MONTSERRAT_WOFF_BASE64 } from "./og-fonts.generated";
 
 export const OG_SIZE = { width: 1200, height: 630 };
 
@@ -14,32 +15,48 @@ const SAND = "#E9E1D6";
 const BROWN = "#8B5E3C";
 const SALE = "#C62828";
 
-let fontsPromise: Promise<{ name: string; data: Buffer; weight: 500 | 700; style: "normal" }[]> | null = null;
-export function fonts() {
-  fontsPromise ??= Promise.all(
-    ([500, 700] as const).map(async (weight) => ({
-      name: "Montserrat",
-      data: await readFile(join(process.cwd(), "assets/fonts", `montserrat-latin-${weight}-normal.woff`)),
-      weight,
-      style: "normal" as const,
-    })),
-  );
-  return fontsPromise;
+// Fonts are embedded (lib/og-fonts.generated.ts) rather than read from disk,
+// so this also works on Cloudflare Workers, which have no file system.
+let fontsCache: { name: string; data: Buffer; weight: 500 | 700; style: "normal" }[] | null = null;
+export async function fonts() {
+  fontsCache ??= ([500, 700] as const).map((weight) => ({
+    name: "Montserrat",
+    data: Buffer.from(MONTSERRAT_WOFF_BASE64[weight], "base64"),
+    weight,
+    style: "normal" as const,
+  }));
+  return fontsCache;
 }
 
-// A product photo the image renderer can use: local files are read from
+// A file from /public: read from disk on Node (Netlify, next start), or from
+// the Worker's static assets on Cloudflare Workers.
+async function publicFile(path: string): Promise<Buffer | null> {
+  try {
+    return await readFile(join(process.cwd(), "public", path));
+  } catch {
+    // not on disk: try Cloudflare's static assets below
+  }
+  try {
+    const { getCloudflareContext } = await import("@opennextjs/cloudflare");
+    const { env } = await getCloudflareContext({ async: true });
+    const assets = (env as { ASSETS?: { fetch(url: string): Promise<Response> } }).ASSETS;
+    const res = await assets?.fetch(`https://assets.local/${path}`);
+    return res?.ok ? Buffer.from(await res.arrayBuffer()) : null;
+  } catch {
+    return null;
+  }
+}
+
+// A product photo the image renderer can use: local files come from
 // /public; WebP isn't supported by the renderer, so those are skipped.
 export async function photoForOg(src?: string): Promise<string | null> {
   if (!src) return null;
   if (/\.webp($|\?)/i.test(src)) return null;
   if (/^https?:\/\//.test(src)) return src;
-  try {
-    const file = await readFile(join(process.cwd(), "public", src.replace(/^\/+/, "")));
-    const type = src.endsWith(".svg") ? "image/svg+xml" : src.endsWith(".png") ? "image/png" : "image/jpeg";
-    return `data:${type};base64,${file.toString("base64")}`;
-  } catch {
-    return null;
-  }
+  const file = await publicFile(src.replace(/^\/+/, "").split("?")[0]);
+  if (!file) return null;
+  const type = src.endsWith(".svg") ? "image/svg+xml" : src.endsWith(".png") ? "image/png" : "image/jpeg";
+  return `data:${type};base64,${file.toString("base64")}`;
 }
 
 export async function brandCard({

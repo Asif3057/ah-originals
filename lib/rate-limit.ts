@@ -28,7 +28,16 @@ export function createLimiter(max: number, windowMs: number) {
   };
 }
 
+// On Cloudflare Workers the visitor's address is in CF-Connecting-IP, which
+// Cloudflare sets itself (X-Forwarded-For can be sent by the visitor there).
+// Only trusted when actually running on Workers, so other hosts are unaffected.
+const onCloudflareWorkers = typeof navigator !== "undefined" && navigator.userAgent === "Cloudflare-Workers";
+
 export async function clientAddress(): Promise<string> {
   const h = await headers();
+  if (onCloudflareWorkers) {
+    const ip = h.get("cf-connecting-ip");
+    if (ip) return ip;
+  }
   return h.get("x-forwarded-for")?.split(",")[0].trim() || h.get("x-real-ip") || "local";
 }

@@ -10,11 +10,17 @@
     "placeholders": "node scripts/generate-placeholders.mts",
     "check:data": "node scripts/check-products.mts",
     "seed": "node --env-file=.env.local scripts/seed.mts",
-    "check:content": "node --env-file-if-exists=.env.local scripts/check-content.mts"
+    "check:content": "node --env-file-if-exists=.env.local scripts/check-content.mts",
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "cf:deploy": "opennextjs-cloudflare build && node scripts/cf-strip-env.mjs && opennextjs-cloudflare deploy -- --keep-vars",
+    "cf:upload": "opennextjs-cloudflare build && node scripts/cf-strip-env.mjs && opennextjs-cloudflare upload -- --keep-vars",
+    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
   },
   "dependencies": {
+    "@opennextjs/cloudflare": "^1.21.1",
     "@supabase/supabase-js": "^2.120.0",
-    "next": "^16.5.1",
+    "next": "~16.5.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "server-only": "^0.0.1"
@@ -25,6 +31,11 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "tailwindcss": "^4.3.5",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "wrangler": "^4.176.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "workerd@1.20261216.1": true
   }
 }
