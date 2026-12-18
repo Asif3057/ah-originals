@@ -11,18 +11,14 @@
     "binding": "ASSETS"
   },
   "services": [
-    // Lets the Worker call itself (used for background page refreshes)
+    // Lets the Worker call itself: the memory queue uses it to refresh stale pages in the background
     { "binding": "WORKER_SELF_REFERENCE", "service": "ah-originals" }
   ],
-  // Next.js page and data cache. No id: Wrangler creates the namespace on first deploy.
+  // Next.js page and data cache. No id: `wrangler deploy` creates the namespace on the first
+  // deploy (scripts/cf-deploy.mjs deploys first, then fills the cache).
   "kv_namespaces": [{ "binding": "NEXT_INC_CACHE_KV" }],
   // Records when a cache tag (e.g. "catalog") was refreshed. Created on first deploy.
   "d1_databases": [{ "binding": "NEXT_TAG_CACHE_D1", "database_name": "ah-originals-tag-cache" }],
-  // Queue for the 5-minute background refresh of cached pages
-  "durable_objects": {
-    "bindings": [{ "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }]
-  },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }],
   // Settings and secrets are NOT kept here: set them in the Cloudflare dashboard
   // (Worker > Settings > Variables and Secrets). See docs/CLOUDFLARE_SETUP.md.
   // Resizes product photos for next/image (free plan: 5,000 unique resizes a month)

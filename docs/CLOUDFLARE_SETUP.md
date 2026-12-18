@@ -16,50 +16,90 @@ newer option, vinext, is still in beta, so OpenNext is the safer choice for a sh
 | `open-next.config.ts` | Tells OpenNext which Cloudflare storage to use for the page cache |
 | `public/_headers` | Long browser cache for Next.js's hashed files |
 | `scripts/cf-strip-env.mjs` | Removes `.env.local` values from the Worker before upload (see "Secrets") |
+| `scripts/cf-deploy.mjs` | Deploys the built Worker, then fills its cache (works on the very first deploy) |
 | `.dev.vars` | Local preview only (`NEXTJS_ENV=development`), not committed |
 
 The Worker uses these Cloudflare services, all included in the free plan.
-`npm run cf:deploy` creates them on the first deploy, so you don't create them by hand:
+The first deploy creates them, so you don't create them by hand:
 
 - **Workers KV** (`NEXT_INC_CACHE_KV`): the cache of pages and catalogue data
 - **D1** database `ah-originals-tag-cache` (`NEXT_TAG_CACHE_D1`): records when the
   catalogue changed, so admin edits show on the shop straight away
-- **Durable Object** (`NEXT_CACHE_DO_QUEUE`): refreshes cached pages in the background every 5 minutes
 - **Images** (`IMAGES`): resizes product photos (free: 5,000 different resizes a month;
   after that photos may fail to resize until the next month)
+
+Cached pages are refreshed in the background by the Worker calling itself
+(`WORKER_SELF_REFERENCE`, OpenNext's "memory queue"). No Durable Objects needed.
 
 ## Commands
 
 ```
+npm run cf:build     # build for Workers (this is the Workers Builds build command)
 npm run cf:preview   # build for Workers and run it locally at http://localhost:8787
-npm run cf:deploy    # build and upload to Cloudflare (goes live on the Worker)
+npm run cf:deploy    # build and deploy from this computer (goes live on the Worker)
 npm run cf:upload    # build and upload a new version WITHOUT making it live
 ```
 
 `npm run dev` and `npm run build` are unchanged (Netlify still uses `next build`).
 
-OpenNext warns that Windows isn't fully supported. The build and preview worked
-on Windows when this was set up; if they ever fail, run them in WSL (Ubuntu on
-Windows) or use Workers Builds (below), which builds on Linux.
+OpenNext warns that Windows isn't fully supported, so the recommended way to
+deploy is **Workers Builds**: Cloudflare builds the `cloudflare` branch on its
+own Linux servers every time you push. `cf:preview` on Windows is fine for a
+quick local check.
 
-## First-time setup
+## First-time setup (Workers Builds, recommended)
 
-1. Create a free Cloudflare account, then on this computer run
-   `npx wrangler login` (opens the browser to sign in).
-2. Switch to the branch: `git checkout cloudflare`, then `npm install`.
-3. Make sure `.env.local` has the real `SUPABASE_URL`, `SUPABASE_SECRET_KEY` and
-   `SITE_URL` (the build reads the catalogue from Supabase).
-4. `npm run cf:deploy`. The first time, Wrangler asks to create the KV
-   namespace and D1 database: say yes. At the end it prints the address,
+1. Create a free Cloudflare account.
+2. Dashboard → **Workers & Pages → Create application → Import a repository**
+   (Continue with GitHub). Allow access to the `ah-originals` repository and select it.
+3. On the "Set up your application" page enter:
+
+   | Field | Value |
+   |---|---|
+   | Project name | `ah-originals` (must match `name` in `wrangler.jsonc`) |
+   | Build command | `npm run cf:build` |
+   | Deploy command | `node scripts/cf-deploy.mjs` |
+   | Non-production branch deploy command | `npx wrangler versions upload` (default; not used, see step 5) |
+   | Path / Root directory (under Advanced) | `/` (leave the default: the repository root) |
+
+   Under **Advanced settings → Build variables** add these three (the build reads
+   the catalogue from Supabase):
+
+   | Name | Value | Type |
+   |---|---|---|
+   | `SUPABASE_URL` | same as in `.env.local` | Text |
+   | `SUPABASE_SECRET_KEY` | same as in `.env.local` | **Secret** (click Encrypt) |
+   | `SITE_URL` | your main (Netlify) domain, e.g. `https://your-domain` | Text |
+
+   Leave the API token on "Create new token". Click **Create and deploy**.
+4. The first build may run on `main` (which has no Cloudflare files) and fail.
+   That's expected. Go to **ah-originals → Settings → Build → Branch control**:
+   set **Production branch** to `cloudflare` and switch **off** "Builds for
+   non-production branches" (so pushes to `main` don't build here). Save, then
+   **Deployments → View build → Retry build** (or push to `cloudflare`).
+5. When the build is green, go to **Settings → Variables and Secrets** and add
+   every variable in the table below (type **Secret** for the secrets, **Text**
+   for the rest). These are the *runtime* variables, separate from the build
+   variables in step 3. Saving deploys them. The address is shown at the top,
    e.g. `https://ah-originals.<your-subdomain>.workers.dev`.
-5. In the Cloudflare dashboard: **Workers & Pages → ah-originals → Settings →
-   Variables and Secrets**, add every variable in the table below. Use type
-   **Secret** for the secrets, **Text** for the rest. Then deploy again
-   (`npm run cf:deploy`) or press **Deploy** in the dashboard so they take effect.
 6. Open `/admin` on the Workers address and sign in to check it works.
 
-`cf:deploy` uses `--keep-vars`, so deploying never wipes the variables you set
-in the dashboard.
+From now on every push to the `cloudflare` branch builds and deploys automatically.
+The deploy uses `--keep-vars`, so it never wipes the variables you set in the dashboard.
+
+### Why the first deploy works
+
+`opennextjs-cloudflare deploy` fills the KV/D1 cache *before* deploying, which
+fails with "This Worker does not exist on your account [code: 10007]" when the
+Worker is new. `scripts/cf-deploy.mjs` runs `wrangler deploy` first (which
+creates the Worker, the KV namespace and the D1 database), then fills the cache.
+
+### Deploying from this computer instead
+
+Possible, but OpenNext isn't fully supported on Windows (use WSL if it fails):
+run `npx wrangler login`, make sure `.env.local` has the real `SUPABASE_URL`,
+`SUPABASE_SECRET_KEY` and `SITE_URL`, then `npm run cf:deploy`. Add the runtime
+variables as in step 5.
 
 ## Environment variables
 
@@ -84,24 +124,10 @@ The Workers free plan allows up to 64 variables, so there's plenty of room.
 ## Secrets
 
 OpenNext normally copies the values from `.env.local` into the Worker's code
-when you build on your own computer. `cf:deploy` and `cf:upload` run
-`scripts/cf-strip-env.mjs` after the build to empty them again, so your
+when you build on your own computer. `cf:build` (used by `cf:deploy`, `cf:upload`
+and Workers Builds) runs `scripts/cf-strip-env.mjs` after the build to empty them again, so your
 Supabase key and admin password are never uploaded inside the code. The
 deployed Worker reads them only from the dashboard (step 5).
-
-## Optional: deploy automatically from GitHub (Workers Builds)
-
-Instead of `npm run cf:deploy` on your computer, Cloudflare can build every
-push to the `cloudflare` branch:
-
-1. Dashboard → **Workers & Pages → ah-originals → Settings → Build** → connect
-   the GitHub repository, branch `cloudflare`.
-2. Build command: `npx opennextjs-cloudflare build`
-3. Deploy command: `npx opennextjs-cloudflare deploy -- --keep-vars`
-4. Under **Build variables and secrets** add `SUPABASE_URL`,
-   `SUPABASE_SECRET_KEY` (as a secret) and `SITE_URL`: the build needs them to
-   read the catalogue. (The runtime variables from step 5 above are still
-   needed separately.)
 
 ## Keeping the branch up to date
 
@@ -112,7 +138,7 @@ git checkout cloudflare
 git merge main
 npm install
 npm run cf:preview   # check it still works
-npm run cf:deploy
+git push             # Workers Builds deploys it
 ```
 
 ## Things to know about the free plan
@@ -131,7 +157,8 @@ npm run cf:deploy
 ## If the Worker gets too big
 
 Check the size with `npm run cf:build` then
-`npx wrangler deploy --dry-run --outdir .open-next/dry-run` (look at "Total Upload").
+`npx wrangler deploy --dry-run --outdir .open-next/dry-run` (in PowerShell set
+`$env:OPEN_NEXT_DEPLOY="true"` first) (look at "Total Upload").
 To make it smaller:
 
 - Remove npm packages the server code doesn't use.

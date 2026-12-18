@@ -3,14 +3,15 @@
 import { defineCloudflareConfig } from "@opennextjs/cloudflare";
 import kvIncrementalCache from "@opennextjs/cloudflare/overrides/incremental-cache/kv-incremental-cache";
 import d1NextTagCache from "@opennextjs/cloudflare/overrides/tag-cache/d1-next-tag-cache";
-import doQueue from "@opennextjs/cloudflare/overrides/queue/do-queue";
+import memoryQueue from "@opennextjs/cloudflare/overrides/queue/memory-queue";
 
-// All three run on the Workers free plan (no R2 needed):
+// All on the Workers free plan (no R2, no Durable Objects):
 // - KV holds cached pages and the catalogue data cache,
 // - D1 records when the "catalog" tag was refreshed, so admin edits show at once,
-// - a Durable Object queue runs the 5-minute background refreshes.
+// - the memory queue refreshes stale pages in the background by calling the
+//   Worker itself (WORKER_SELF_REFERENCE). Enough for a shop this size.
 export default defineCloudflareConfig({
   incrementalCache: kvIncrementalCache,
   tagCache: d1NextTagCache,
-  queue: doQueue,
+  queue: memoryQueue,
 });
