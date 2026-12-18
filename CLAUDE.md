@@ -131,7 +131,7 @@ Don't introduce other brand colours. Greys come from black at reduced opacity (e
 - Root metadata in `app/layout.tsx`: `metadataBase` from `siteUrl()` (`lib/seo.ts`, env `SITE_URL`), title template `%s | AH Originals`. Pages set a plain `title` (no brand suffix), a `description` (use `describe()` + `promiseLine()`), and `alternates.canonical`. Private pages (cart, checkout, wishlist, account, search, admin) are `noindex`.
 - Don't set `openGraph.title/description` in the root, and if a page sets `openGraph`, include what it needs (it replaces the parent's).
 - `app/sitemap.ts` and `app/robots.ts` are generated from the catalogue. Structured data uses `jsonLd()` (escapes `<`): product + breadcrumbs on product pages, store + search on the home page.
-- Share images: `opengraph-image.tsx` at the root, `[category]` and `product/[slug]`, built with `brandCard()` in `lib/og.tsx` (Montserrat from `assets/fonts`, OFL). Icons: `app/icon.tsx`, `app/apple-icon.tsx`.
+- Share images: `opengraph-image.tsx` at the root, `[category]` and `product/[slug]`, built with `brandCard()` in `lib/og.tsx` (Montserrat from `assets/fonts`, OFL). Logo: `components/Logo.tsx` (`public/logo-black.png` on light backgrounds, `logo-white.png` on dark); used in the header, mobile menu, footer and admin. Favicon and home-screen icon: `public/icon.png`, set by `icons` in `app/layout.tsx`.
 - Placeholder images are original garment silhouettes. Real product photos go in `public/products/` and replace the placeholder `src` in each product's `images`.
 
 ## Structure
@@ -142,6 +142,6 @@ Don't introduce other brand colours. Greys come from black at reduced opacity (e
 - `scripts/`: placeholder image generator, seed-data checker, content checker (`npm run check:content`), `seed.mts` (`npm run seed`)
 - `components/`: ShopShell, layout pieces, product card/listing, cart and wishlist contexts, `useProducts`, `admin/`
 - `app/(shop)/`: home, `[category]`, `[category]/[type]`, `shop/[type]`, `collections/[slug]`, `new-in`, `sale`, `product/[slug]`, `search`, `wishlist`, `cart`, `checkout`, `checkout/thank-you`, `track-order`, `account`, `pages/[slug]`
-- `app/`: also `sitemap.ts`, `robots.ts`, `opengraph-image.tsx`, `icon.tsx`, `apple-icon.tsx`
+- `app/`: also `sitemap.ts`, `robots.ts`, `opengraph-image.tsx`
 - `app/admin/`: `login`, `(panel)/` dashboard, `products` (list, new, `[id]`), `categories`, `orders` (list, `[id]`)
 - `app/api/`: `orders` (POST), `products` (GET live product data)

@@ -3,6 +3,7 @@ import { mainNav } from "@/lib/navigation";
 import { pagesInGroup } from "@/data/pages";
 import { externalProps, site, whatsappHref } from "@/data/site";
 import NewsletterForm from "./NewsletterForm";
+import Logo from "./Logo";
 import {
   FacebookIcon,
   InstagramIcon,
@@ -36,7 +37,13 @@ export default async function Footer() {
 
   return (
     <footer className="mt-24 bg-sand">
-      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-12 px-5 py-16 md:px-8 lg:grid-cols-[1fr_1fr_1fr_1.4fr] lg:gap-12 lg:py-20">
+      {/* Sand is a light background, so the black logo (the white one would barely show) */}
+      <div className="mx-auto max-w-7xl px-5 pt-14 md:px-8 lg:pt-16">
+        <Link href="/" aria-label="AH Originals home" className="inline-block">
+          <Logo className="h-10" />
+        </Link>
+      </div>
+      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-12 px-5 pt-10 pb-16 md:px-8 lg:grid-cols-[1fr_1fr_1fr_1.4fr] lg:gap-12 lg:pt-12 lg:pb-20">
         <LinkColumn title="Shop" links={shopLinks} />
         <LinkColumn title="Help" links={helpLinks} />
         <LinkColumn title="AH Originals" links={companyLinks} />

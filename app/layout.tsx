@@ -19,6 +19,8 @@ export const metadata: Metadata = {
   title: { default: SITE_TITLE, template: "%s | AH Originals" },
   description: SITE_DESCRIPTION,
   applicationName: "AH Originals",
+  // Browser tab and phone home-screen icon (public/icon.png, 512 × 512)
+  icons: { icon: { url: "/icon.png", type: "image/png" }, apple: "/icon.png" },
   // Shared by every page. (No title/description here: share previews then use
   // each page's own title and description.)
   openGraph: { type: "website", siteName: "AH Originals", locale: "en_PK" },

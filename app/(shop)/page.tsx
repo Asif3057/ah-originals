@@ -49,7 +49,7 @@ export default async function Home() {
       "@type": "OnlineStore",
       name: site.name,
       url: absoluteUrl("/"),
-      logo: absoluteUrl("/icon"),
+      logo: absoluteUrl("/icon.png"),
       ...(sameAs.length ? { sameAs } : {}),
       ...(site.email || site.whatsapp
         ? {

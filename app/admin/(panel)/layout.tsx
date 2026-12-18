@@ -4,6 +4,7 @@ import { isAdmin } from "@/lib/admin/auth";
 import { logout } from "@/lib/admin/actions/auth";
 import { supabaseConfigured } from "@/lib/supabase/server";
 import AdminNav from "@/components/admin/AdminNav";
+import Logo from "@/components/Logo";
 
 // Every page under /admin (except /admin/login) is behind this check.
 export default async function AdminPanelLayout({ children }: { children: React.ReactNode }) {
@@ -13,8 +14,9 @@ export default async function AdminPanelLayout({ children }: { children: React.R
     <>
       <header className="border-b border-black/10 bg-sand/40">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 px-5 pt-3 md:px-8">
-          <Link href="/admin" className="py-2 font-heading text-sm font-bold tracking-[0.3em] uppercase">
-            AH Originals <span className="font-medium text-black/50">Admin</span>
+          <Link href="/admin" className="flex items-center gap-3 py-2">
+            <Logo className="h-8" />
+            <span className="font-heading text-sm font-medium tracking-[0.3em] text-black/50 uppercase">Admin</span>
           </Link>
           <div className="flex items-center gap-4 py-2 text-xs">
             <Link href="/" target="_blank" className="text-black/60 hover:text-ink">

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import BrandLogo from "./Logo";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useCart } from "./CartContext";
@@ -185,11 +186,8 @@ export default function HeaderClient({ nav }: { nav: HeaderNavItem[] }) {
 
 function Logo({ className = "" }: { className?: string }) {
   return (
-    <Link
-      href="/"
-      className={`font-heading text-base font-semibold tracking-[0.25em] whitespace-nowrap uppercase md:text-lg lg:text-xl ${className}`}
-    >
-      AH Originals
+    <Link href="/" aria-label="AH Originals home" className={`shrink-0 ${className}`}>
+      <BrandLogo className="h-8 lg:h-10" priority />
     </Link>
   );
 }
@@ -344,9 +342,9 @@ function MobileDrawer({
         }`}
       >
         <div className="flex h-16 items-center justify-between border-b border-black/5 px-5">
-          <span className="font-heading text-sm font-semibold tracking-[0.25em] uppercase">
-            AH Originals
-          </span>
+          <Link href="/" onClick={onClose} aria-label="AH Originals home">
+            <BrandLogo className="h-8" />
+          </Link>
           <button ref={closeRef} onClick={onClose} aria-label="Close menu" className="-mr-2 p-2">
             <CloseIcon />
           </button>
